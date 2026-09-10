@@ -1,0 +1,70 @@
+groups:
+  - name: host_p0
+    rules:
+      - alert: HostDown
+        expr: up{job="node"} == 0
+        for: 1m
+        labels:
+          severity: P0
+          category: infra
+          component: host
+        annotations:
+          summary: "主机 {{ $labels.instance }} 不可达"
+          description: "主机 {{ $labels.instance }} 已超过 1 分钟无响应，可能已宕机或网络中断。"
+
+      - alert: DiskSpaceCritical
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.1
+        for: 5m
+        labels:
+          severity: P0
+          category: infra
+          component: disk
+        annotations:
+          summary: "根分区磁盘空间不足 {{ $labels.instance }}"
+          description: "根分区可用空间低于 10%（使用率>90%），当前使用率 {{ $value | humanizePercentage }}。"
+
+      - alert: MemoryCritical
+        expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) < 0.05
+        for: 5m
+        labels:
+          severity: P0
+          category: infra
+          component: memory
+        annotations:
+          summary: "主机 {{ $labels.instance }} 内存严重不足"
+          description: "可用内存低于 5%，可能触发 OOM 导致服务崩溃。"
+
+      - alert: HighLoadAverage
+        expr: node_load1 / count by(instance) (count by(instance, cpu) (node_cpu_seconds_total)) > 4
+        for: 10m
+        labels:
+          severity: P0
+          category: infra
+          component: cpu
+        annotations:
+          summary: "主机 {{ $labels.instance }} 系统负载过高"
+          description: "1 分钟负载均值超过 CPU 核心数的 4 倍，已持续 10 分钟。"
+
+  - name: host_p1
+    rules:
+      - alert: HighCpuUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 10m
+        labels:
+          severity: P1
+          category: infra
+          component: cpu
+        annotations:
+          summary: "主机 {{ $labels.instance }} CPU 使用率持续高于 85%"
+          description: "CPU 使用率已持续高于 85% 达 10 分钟。"
+
+      - alert: DiskSpaceWarning
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.2
+        for: 15m
+        labels:
+          severity: P1
+          category: infra
+          component: disk
+        annotations:
+          summary: "根分区磁盘空间低于 20% {{ $labels.instance }}"
+          description: "根分区可用空间低于 20%，已持续 15 分钟。"

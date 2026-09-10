@@ -1,0 +1,64 @@
+groups:
+  - name: gpu_alerts
+    rules:
+      # 告警 1: GPU 显存使用率过高（>85%）
+      - alert: GPUMemoryUsageHigh
+        expr: vllm:gpu_cache_usage_perc > 85
+        for: 2m
+        labels:
+          severity: P2
+          category: inference
+          component: vllm
+          instance: 'gpu-192.168.1.190'
+        annotations:
+          summary: "GPU 显存使用率过高"
+          description: "实例 {{ $labels.instance }} 的 GPU 显存使用率已达到 {{ $value }}%。当前正在运行 {{ $labels.num_requests_running }} 个请求。"
+          runbook: "检查 vLLM 配置，考虑降低 --gpu-memory-utilization 或增加 --max-num-seqs"
+
+      # 告警 2: GPU 显存使用率危急（>95%）
+      - alert: GPUMemoryUsageCritical
+        expr: vllm:gpu_cache_usage_perc > 95
+        for: 1m
+        labels:
+          severity: P1
+          category: inference
+          component: vllm
+        annotations:
+          summary: "GPU 显存使用率危急，即将 OOM"
+          description: "实例 {{ $labels.instance }} 的 GPU 显存使用率已达 {{ $value }}%，接近 OOM 阈值。"
+
+      # 告警 3: 请求队列堆积
+      - alert: VLLMQueueBacklog
+        expr: vllm:num_requests_waiting > 5
+        for: 3m
+        labels:
+          severity: P2
+          category: inference
+          component: vllm
+        annotations:
+          summary: "vLLM 请求队列堆积"
+          description: "实例 {{ $labels.instance }} 有 {{ $value }} 个请求在等待处理，已持续超过 3 分钟。"
+
+      # 告警 4: 端到端延迟过高
+      - alert: VLLME2ELatencyHigh
+        expr: histogram_quantile(0.99, sum(rate(vllm:token_e2e_latency_seconds_bucket[5m])) by (le)) > 300
+        for: 5m
+        labels:
+          severity: P2
+          category: inference
+          component: vllm
+        annotations:
+          summary: "vLLM 端到端延迟过高"
+          description: "实例 {{ $labels.instance }} 的 99% 请求延迟超过 300 秒。"
+
+      # 告警 5: 频繁的 preempt（OOM 前兆）
+      - alert: VLLMPreemptionHigh
+        expr: increase(vllm:num_preemptions_by_request[5m]) > 0
+        for: 1m
+        labels:
+          severity: P1
+          category: inference
+          component: vllm
+        annotations:
+          summary: "vLLM 发生请求 preempt"
+          description: "实例 {{ $labels.instance }} 在最近 5 分钟内发生了请求被 preempt（内存不足被强制中断）。"

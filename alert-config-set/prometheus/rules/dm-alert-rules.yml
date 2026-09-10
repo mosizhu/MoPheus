@@ -1,0 +1,115 @@
+groups:
+  - name: dm_p0
+    rules:
+      - alert: DMInstanceDown
+        expr: dmdb_up == 0
+        for: 1m
+        labels:
+          severity: P0
+          category: database
+          component: dm
+          instance: 172.20.23.54:5236
+        annotations:
+          summary: "DM 实例不可达 {{ $labels.datasource }}"
+          description: "DM 数据库 {{ $labels.datasource }} 已超过 1 分钟无法连接，可能宕机或网络中断。"
+
+      - alert: DMStatusAbnormal
+        expr: dmdbms_status_info != 1
+        for: 1m
+        labels:
+          severity: P0
+          category: database
+          component: dm
+          instance: 172.20.23.54:5236
+        annotations:
+          summary: "DM 实例状态异常 {{ $labels.datasource }}"
+          description: "DM 数据库 {{ $labels.datasource }} 状态异常（status_info != 1），请检查实例运行状态。"
+
+  - name: dm_p1
+    rules:
+      - alert: DMTablespaceUsageHigh
+        expr: (1 - dmdbms_tablespace_file_free_info / dmdbms_tablespace_file_total_info) > 0.9
+        for: 30s
+        labels:
+          severity: P1
+          category: database
+          component: dm
+          instance: 172.20.23.54:5236
+        annotations:
+          summary: "DM 表空间使用率过高 {{ $labels.tablespace_name }}"
+          description: "DM 表空间 {{ $labels.tablespace_name }} 使用率已超过 90%，请检查空间并考虑扩容或清理。"
+
+      - alert: DMBufferHitRateLow
+        expr: dmdbms_bufferpool_info < 0.9
+        for: 5m
+        labels:
+          severity: P1
+          category: database
+          component: dm
+          instance: 172.20.23.54:5236
+        annotations:
+          summary: "DM 缓冲池命中率过低 {{ $labels.datasource }}"
+          description: "DM 缓冲池命中率低于 90%，当前 {{ $value | humanizePercentage }}，可能存在内存配置不足或 SQL 扫描过大。"
+
+      - alert: DMDeadlockDetected
+        expr: increase(dmdbms_dead_lock_num_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: P1
+          category: database
+          component: dm
+          instance: 172.20.23.54:5236
+        annotations:
+          summary: "DM 检测到死锁 {{ $labels.datasource }}"
+          description: "DM 数据库 {{ $labels.datasource }} 近 5 分钟检测到死锁，请排查锁冲突事务。"
+
+      - alert: DMActiveSessionsHigh
+        expr: dmdbms_session_type_info{session_type="ACTIVE"} / on(datasource) dmdbms_parameter_info{param_name="MAX_SESSIONS"} > 0.8
+        for: 5m
+        labels:
+          severity: P1
+          category: database
+          component: dm
+          instance: 172.20.23.54:5236
+        annotations:
+          summary: "DM 活跃会话数过高 {{ $labels.datasource }}"
+          description: "DM 活跃会话数超过 MAX_SESSIONS 的 80%，可能存在连接泄漏或并发过高。"
+
+  - name: dm_p2
+    rules:
+      - alert: DMLicenseExpiring
+        expr: dmdbms_license_date < 30
+        for: 0m
+        labels:
+          severity: P2
+          category: database
+          component: dm
+          instance: 172.20.23.54:5236
+        annotations:
+          summary: "DM 授权即将到期 {{ $labels.datasource }}"
+          description: "DM 数据库 {{ $labels.datasource }} 授权剩余 {{ $value }} 天，请及时续期。"
+
+      - alert: DMArchiveLogStale
+        expr: dmdbms_arch_status > 0 and (time() - dmdbms_arch_last_create_time_seconds) > 3600
+        for: 5m
+        labels:
+          severity: P2
+          category: database
+          component: dm
+          instance: 172.20.23.54:5236
+        annotations:
+          summary: "DM 归档日志长时间未生成 {{ $labels.datasource }}"
+          description: "DM 归档已启用但超过 1 小时未生成新归档日志，请检查归档进程。"
+
+      - alert: DMTablespaceUsageHigh
+        expr: (1 - dmdbms_tablespace_file_free_info / dmdbms_tablespace_file_total_info) > 0.85
+        for: 30s
+        labels:
+          severity: P2
+          category: database
+          component: dm
+          instance: 172.20.23.54:5236
+        annotations:
+          summary: "DM 表空间使用率过高 {{ $labels.tablespace_name }}"
+          description: "DM 表空间 {{ $labels.tablespace_name }} 使用率已超过 85%，请检查空间并考虑扩容或清理。"
+

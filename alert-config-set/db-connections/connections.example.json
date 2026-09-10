@@ -1,0 +1,15 @@
+{
+  "dm": {
+    "host": "<DM_HOST>",
+    "port": 5236,
+    "user": "<USER>",
+    "password": "<PASSWORD>",
+    "instance": "<INSTANCE>"
+  },
+  "ob": {
+    "host": "<OB_HOST>",
+    "port": 2881,
+    "user": "<USER>",
+    "password": "<PASSWORD>"
+  }
+}

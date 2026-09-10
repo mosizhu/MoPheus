@@ -1,0 +1,5 @@
+# 敏感信息：不进仓库
+env/env.prod.json
+db-connections/connections.prod.json
+*.secret
+*.key
