@@ -116,7 +116,8 @@ resolved 时按 fingerprint 搜索关联工单，发恢复评论，建议关闭�
   "instance": "exporter 端点",
   "db_instance": "真实库地址",
   "summary": "摘要",
-  "ticket_id": "关联工单号",
+  "ticket_id": "工单 UUID（内部操作用，如站内通知兜底）",
+  "ticket_number": "工单号 MOP-<number>（web 可搜索标识，用于消息展示）",
   "content": "附加详情",
   "startsAt": "告警开始时间",
   "duration": "已持续时长",
@@ -126,7 +127,8 @@ resolved 时按 fingerprint 搜索关联工单，发恢复评论，建议关闭�
   "timestamp": "YYYY-MM-DD HH:mm:ss (Asia/Shanghai)"
 }
 ```
-- **msg_type 必填**：alert→severity/alertname/instance/summary/ticket_id/startsAt/duration；resolve→alertname/instance/ticket_id/resolvedAt；diagnosis→alertname/ticket_id/content/verify_result；ticket_status→ticket_id/content
+- **msg_type 必填**：alert→severity/alertname/instance/summary/ticket_id/ticket_number/startsAt/duration；resolve→alertname/instance/ticket_id/ticket_number/resolvedAt；diagnosis→alertname/ticket_id/ticket_number/content/verify_result；ticket_status→ticket_id/ticket_number/content
+- **ticket_number 取值**：建单后从工单的 `number` 字段取，格式化为 `MOP-<number>`（如 `MOP-1479`），用于企业微信消息展示，方便在 web 界面搜索定位工单；`ticket_id` 保留 UUID 供内部操作（如站内通知兜底）
 - **兜底**：prom-wecom-notifier 触发失败 → `mopheus ticket subscriber add <ticket-id> --user-id a0000000-0000-0000-0000-000000000002` 站内通知（Alice 已绑定企业微信）
 
 ## 7. 操作风险等级

@@ -17,7 +17,8 @@
 - `category` / `component` → 分类
 - `instance` / `db_instance` → 目标实例
 - `summary` → 摘要
-- `ticket_id` → 关联工单号
+- `ticket_id` → 工单 UUID（内部操作用，如站内通知兜底）
+- `ticket_number` → 工单号 `MOP-<number>`（web 可搜索标识，用于消息展示）
 - `content` → 附加详情
 - `startsAt` / `duration` / `resolvedAt` → 时间信息
 - `noise_level` / `verify_result` → 降噪与校验结论
@@ -41,11 +42,11 @@
 - P0 → `<font color="warning">🔴 [P0] <alertname></font>`
 - P1 → `<font color="warning">🟠 [P1] <alertname></font>`
 - P2 → `<font color="comment">🟡 [P2] <alertname></font>`
-- 内容：实例、摘要、工单号、已持续时长、时间
+- 内容：实例、摘要、工单号（`ticket_number`，如 `MOP-1479`；缺失时用 `ticket_id`）、已持续时长、时间
 
 **恢复（resolve）**
 - `<font color="info">🟢 [已恢复] <alertname></font>`
-- 内容：实例、恢复时间、工单号
+- 内容：实例、恢复时间、工单号（`ticket_number`，如 `MOP-1479`；缺失时用 `ticket_id`）
 
 **诊断结果（diagnosis）**
 - `📋 诊断结果 <alertname>`
@@ -53,7 +54,7 @@
 
 **工单状态（ticket_status）**
 - `🎫 工单状态变更`
-- 内容：工单号、状态、说明
+- 内容：工单号（`ticket_number`，如 `MOP-1479`；缺失时用 `ticket_id`）、状态、说明
 
 ### 4.3 发送到企业微信
 
