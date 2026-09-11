@@ -69,7 +69,7 @@
 - **5.5d 路由诊断子工单**（按 category/component）：
   - infra → Linux主机诊断（ceab75ec-a03b-4f29-b924-e201d288c6fb）
   - database/dm → DM诊断（eb8fcbec-e063-469c-97f3-542f40b394a0）
-  - database/ob → OCEANBASE诊断（87450308-b867-4a55-9f16-785b3c424ddb）
+  - database/ob → OCEANBASE诊断（ceea5ef2-494d-4951-8ef9-1d8dd35a4b01）
   - database/postgres → PostgreSQL诊断（bc3cf71f-8e0c-4016-a0f1-44b376d2d4fb）
   - vllm / 其他 → 无诊断智能体，通用记录 + 建议人工介入
 - **5.5e 诊断结果处理**：误报/已恢复→建议关闭；需修复→进入方案审核；无法判断→建议人工
