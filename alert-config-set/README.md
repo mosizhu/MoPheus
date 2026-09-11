@@ -13,7 +13,7 @@ alert-config-set/
 │   └── alertmanager.yml  # Alertmanager 配置（webhook URL 已脱敏）
 ├── agents/             # 各智能体指令
 ├── jobs/               # 各 Job 配置
-├── skills/             # alert-handling-* 技能
+├── skills/             # prom-alert-handling-* 技能
 ├── env/
 │   ├── env.example.json  # 环境变量模板（占位符，进仓库）
 │   └── env.prod.json     # 实际值（.gitignore，不进仓库）
@@ -46,6 +46,6 @@ alert-config-set/
 
 ## 组件清单
 
-- **智能体**：prometheus-controller（编排）、wecom-notifier（推送）、alert-archiver（归档）、alert-health-check（健康巡检）、solution-reviewer（方案审核）、DM/Linux/OB/PostgreSQL 诊断（诊断+出方案+执行）
-- **Job**：Prometheus（webhook）、wecom-notifier（webhook）、告警归档复盘（schedule）、基础设施健康巡检（schedule）
-- **技能**：alert-handling-linux/dm/ob/postgres
+- **智能体**：prom-controller（编排）、prom-wecom-notifier（推送）、prom-archiver（归档）、prom-health-check（健康巡检）、prom-solution-reviewer（方案审核）、DM/Linux/OB/PostgreSQL 诊断（诊断+出方案+执行）
+- **Job**：prom-webhook（webhook）、prom-wecom-notifier（webhook）、prom-archive（schedule）、prom-health-check（schedule）
+- **技能**：prom-alert-handling-linux/dm/ob/postgres

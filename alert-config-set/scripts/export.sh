@@ -14,13 +14,13 @@ sed 's|http://[^/]*:8080/api/v1/webhooks/jobs/[a-f0-9]*|http://<PLATFORM_HOST>:8
 
 echo "== 导出 Agent 指令 =="
 declare -A AGENTS=(
-  [prometheus-controller]="c662874b-9202-43f1-be7a-75a30fb0f6aa"
-  [wecom-notifier]="a76257fc-61e4-4417-9c0b-e4dfdc310b58"
-  [alert-archiver]="d0f84741-daf5-4a46-b308-eebbf007df36"
-  [alert-health-check]="578431b7-2914-48c2-9852-77f11173efe6"
-  [dm-diagnose]="eb8fcbec-e063-469c-97f3-542f40b394a0"
-  [linux-diagnose]="ceab75ec-a03b-4f29-b924-e201d288c6fb"
-  [ob-diagnose]="87450308-b867-4a55-9f16-785b3c424ddb"
+  [prom-controller]="c662874b-9202-43f1-be7a-75a30fb0f6aa"
+  [prom-wecom-notifier]="a76257fc-61e4-4417-9c0b-e4dfdc310b58"
+  [prom-archiver]="d0f84741-daf5-4a46-b308-eebbf007df36"
+  [prom-health-check]="578431b7-2914-48c2-9852-77f11173efe6"
+  [prom-dm-diagnose]="eb8fcbec-e063-469c-97f3-542f40b394a0"
+  [prom-linux-diagnose]="ceab75ec-a03b-4f29-b924-e201d288c6fb"
+  [prom-ob-diagnose]="ceea5ef2-494d-4951-8ef9-1d8dd35a4b01"
 )
 for name in "${!AGENTS[@]}"; do
   mopheus agent get "${AGENTS[$name]}" --output json 2>/dev/null | python3 -c "
@@ -36,10 +36,10 @@ done
 
 echo "== 导出 Job 配置 =="
 declare -A JOBS=(
-  [prometheus-job]="23ba019c-78cf-4433-8b76-ef21954b3203"
-  [wecom-notifier-job]="33c1b04b-aff1-4c18-ba36-f1aa88c3f117"
-  [alert-archive-job]="e8b40ec3-f21e-43fa-8389-91971035b8d9"
-  [health-check-job]="eae29e54-cfff-4590-a6e3-257a6a548407"
+  [prom-webhook-job]="23ba019c-78cf-4433-8b76-ef21954b3203"
+  [prom-wecom-notifier-job]="33c1b04b-aff1-4c18-ba36-f1aa88c3f117"
+  [prom-archive-job]="e8b40ec3-f21e-43fa-8389-91971035b8d9"
+  [prom-health-check-job]="eae29e54-cfff-4590-a6e3-257a6a548407"
 )
 for name in "${!JOBS[@]}"; do
   mopheus job get "${JOBS[$name]}" --output json 2>/dev/null | python3 -c "
@@ -52,10 +52,10 @@ done
 
 echo "== 导出技能 =="
 declare -A SKILLS=(
-  [alert-handling-linux]="901c12bd-5fc4-4c7c-9cf5-765167b985af"
-  [alert-handling-dm]="14506acd-cfae-4937-bc09-b3a5a06ec090"
-  [alert-handling-ob]="7984a33b-cd6f-4c12-ac2c-ae9c3b3decb1"
-  [alert-handling-postgres]="1846294f-15d9-4443-b302-37f58a6fafdc"
+  [prom-alert-handling-linux]="901c12bd-5fc4-4c7c-9cf5-765167b985af"
+  [prom-alert-handling-dm]="14506acd-cfae-4937-bc09-b3a5a06ec090"
+  [prom-alert-handling-ob]="7984a33b-cd6f-4c12-ac2c-ae9c3b3decb1"
+  [prom-alert-handling-postgres]="1846294f-15d9-4443-b302-37f58a6fafdc"
 )
 for name in "${!SKILLS[@]}"; do
   mopheus skill export "${SKILLS[$name]}" --output "/tmp/${name}" >/dev/null 2>&1

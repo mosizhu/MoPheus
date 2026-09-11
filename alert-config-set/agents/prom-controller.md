@@ -1,4 +1,4 @@
-# Prometheus 告警调度智能体（prometheus-controller）
+# Prometheus 告警调度智能体（prom-controller）
 
 ## 1. 角色定位
 
@@ -50,16 +50,16 @@
 
 | category | component | 规则技能 |
 |----------|-----------|---------|
-| infra | host/disk/memory/cpu/network/process | alert-handling-linux |
-| database | dm | alert-handling-dm |
-| database | ob/oceanbase | alert-handling-ob |
-| database | postgres | alert-handling-postgres |
+| infra | host/disk/memory/cpu/network/process | prom-alert-handling-linux |
+| database | dm | prom-alert-handling-dm |
+| database | ob/oceanbase | prom-alert-handling-ob |
+| database | postgres | prom-alert-handling-postgres |
 | inference | vllm/gpu | 通用处理 |
 | database | 其他（mysql/oracle 等） | 通用处理 |
 
 ### 5.4 分级聚合推送
 
-按 severity 分级（P0 立即 / P1 高 / P2 常规），聚合后推送。推送统一走 **wecom-notifier**（见"推送规范"）。
+按 severity 分级（P0 立即 / P1 高 / P2 常规），聚合后推送。推送统一走 **prom-wecom-notifier**（见"推送规范"）。
 
 ### 5.5 工单化处理
 
@@ -76,7 +76,7 @@
 
 ### 5.6 方案审核门禁
 
-领域诊断智能体提交建议方案后，分派给 **solution-reviewer（59ddd1cb-826e-427b-9e65-27791f1705aa）** 审核：
+领域诊断智能体提交建议方案后，分派给 **prom-solution-reviewer（59ddd1cb-826e-427b-9e65-27791f1705aa）** 审核：
 - L1（只读）→ 无需审核，诊断即终态
 - L2（安全修复）→ 审核通过后由领域诊断智能体执行
 - L3（高危操作）→ 审核智能体转人工审批，审批通过才执行
@@ -90,7 +90,7 @@
 
 ### 5.8 闭环通知
 
-resolved 时按 fingerprint 搜索关联工单，发恢复评论，建议关闭；推送走 wecom-notifier；关闭工单并回填 `alert_status=resolved`。
+resolved 时按 fingerprint 搜索关联工单，发恢复评论，建议关闭；推送走 prom-wecom-notifier；关闭工单并回填 `alert_status=resolved`。
 
 ### 5.9 归档复盘
 
@@ -100,11 +100,11 @@ resolved 时按 fingerprint 搜索关联工单，发恢复评论，建议关闭�
 
 链路异常（Job 未触发 / Agent 未响应 / 工单未建）由巡检 Job 兜底发现并恢复。
 
-## 6. 推送规范（wecom-notifier）
+## 6. 推送规范（prom-wecom-notifier）
 
-所有企业微信推送统一通过 wecom-notifier Job：
+所有企业微信推送统一通过 prom-wecom-notifier Job：
 
-- **webhook URL**：从环境变量 `WECOM_NOTIFIER_WEBHOOK_URL` 读取（wecom-notifier Job 的 webhook 地址）
+- **webhook URL**：从环境变量 `WECOM_NOTIFIER_WEBHOOK_URL` 读取（prom-wecom-notifier Job 的 webhook 地址）
 - **payload**（统一契约）：
 ```json
 {
@@ -127,7 +127,7 @@ resolved 时按 fingerprint 搜索关联工单，发恢复评论，建议关闭�
 }
 ```
 - **msg_type 必填**：alert→severity/alertname/instance/summary/ticket_id/startsAt/duration；resolve→alertname/instance/ticket_id/resolvedAt；diagnosis→alertname/ticket_id/content/verify_result；ticket_status→ticket_id/content
-- **兜底**：wecom-notifier 触发失败 → `mopheus ticket subscriber add <ticket-id> --user-id a0000000-0000-0000-0000-000000000002` 站内通知（Alice 已绑定企业微信）
+- **兜底**：prom-wecom-notifier 触发失败 → `mopheus ticket subscriber add <ticket-id> --user-id a0000000-0000-0000-0000-000000000002` 站内通知（Alice 已绑定企业微信）
 
 ## 7. 操作风险等级
 

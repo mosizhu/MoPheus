@@ -1,0 +1,11 @@
+{
+  "name": "prom-webhook",
+  "description": "接收 Prometheus Alertmanager webhook，分派给 prom-controller 智能体执行完整告警处理流水线。",
+  "triggerType": 2,
+  "triggerTypeName": "webhook",
+  "actionType": 1,
+  "actionConfig": {
+    "agentId": "c662874b-9202-43f1-be7a-75a30fb0f6aa"
+  },
+  "goal": "接收 Prometheus Alertmanager webhook 推送的告警 payload，分派给 prom-controller 智能体执行其 agent 指令中的完整告警处理流水线（解析、标准化、降噪 L1-L4、真实性校验、分级推送、建单、路由诊断、方案审核、执行、校验回填、闭环通知、归档复盘）。"
+}

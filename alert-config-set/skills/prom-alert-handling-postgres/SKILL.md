@@ -1,9 +1,9 @@
-# alert-handling-postgres
+# prom-alert-handling-postgres
 
 PostgreSQL 数据库 Prometheus 告警处理规则。定义 PG 数据库告警触发后的采集项、阈值判定、真实性校验方法与诊断要点，供告警调度智能体在降噪、真实性校验、诊断阶段引用。
 
 ---
-name: alert-handling-postgres
+name: prom-alert-handling-postgres
 description: PostgreSQL 数据库 Prometheus 告警处理规则。定义 PG 数据库告警触发后的采集项、阈值判定、真实性校验方法与诊断要点，供告警调度智能体在降噪、真实性校验、诊断阶段引用。
 ---
 
@@ -122,4 +122,4 @@ alertname: 告警名称
 
 ## 可拓展说明
 
-新增 PG 告警类型时，按上述 schema 追加规则即可。新增其他数据库类型时，参照本技能与 `alert-handling-dm` / `alert-handling-ob` 创建对应处理技能，并在告警调度智能体中注册 category/component → 处理技能的映射。
+新增 PG 告警类型时，按上述 schema 追加规则即可。新增其他数据库类型时，参照本技能与 `prom-alert-handling-dm` / `prom-alert-handling-ob` 创建对应处理技能，并在告警调度智能体中注册 category/component → 处理技能的映射。

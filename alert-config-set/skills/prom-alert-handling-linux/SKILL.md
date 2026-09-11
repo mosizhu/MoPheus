@@ -1,9 +1,9 @@
-# alert-handling-linux
+# prom-alert-handling-linux
 
 Linux 主机 Prometheus 告警处理规则。定义主机类告警触发后的采集项、阈值判定、真实性校验方法与诊断要点，供告警调度智能体在降噪、真实性校验、诊断阶段引用。
 
 ---
-name: alert-handling-linux
+name: prom-alert-handling-linux
 description: Linux 主机 Prometheus 告警处理规则。定义主机类告警触发后的采集项、阈值判定、真实性校验方法与诊断要点，供告警调度智能体在降噪、真实性校验、诊断阶段引用。
 ---
 
@@ -113,4 +113,4 @@ alertname: 告警名称
 
 ## 可拓展说明
 
-新增主机告警类型时，按上述 schema 追加规则即可。新增监控对象类型（如新数据库）时，参照 `alert-handling-dm` / `alert-handling-ob` 创建对应处理技能，并在告警调度智能体中注册 category/component → 处理技能的映射。
+新增主机告警类型时，按上述 schema 追加规则即可。新增监控对象类型（如新数据库）时，参照 `prom-alert-handling-dm` / `prom-alert-handling-ob` 创建对应处理技能，并在告警调度智能体中注册 category/component → 处理技能的映射。

@@ -1,5 +1,5 @@
 {
-  "name": "基础设施健康巡检",
+  "name": "prom-health-check",
   "description": "每 2 小时自动巡检 192.168.1.190 主机、数据库、服务、推理组件的健康状态，发现异常自动创建工单。",
   "triggerType": 0,
   "triggerTypeName": "schedule",
@@ -7,5 +7,5 @@
   "actionConfig": {
     "agentId": "578431b7-2914-48c2-9852-77f11173efe6"
   },
-  "goal": "按定时计划触发，分派给 alert-health-check 智能体执行其 agent 指令中的基础设施健康巡检与全链路监控兜底流程（主机/容器/服务/数据库巡检、链路健康指标 KPI 评估、异常兜底恢复）。"
+  "goal": "按定时计划触发，分派给 prom-health-check 智能体执行其 agent 指令中的基础设施健康巡检与全链路监控兜底流程（主机/容器/服务/数据库巡检、链路健康指标 KPI 评估、异常兜底恢复）。"
 }

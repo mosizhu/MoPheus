@@ -1,5 +1,5 @@
 {
-  "name": "告警归档复盘",
+  "name": "prom-archive",
   "description": "定期对已关闭的 Prometheus 告警工单生成归档复盘报告，识别可优化的降噪规则和阈值",
   "triggerType": 0,
   "triggerTypeName": "schedule",
@@ -7,5 +7,5 @@
   "actionConfig": {
     "agentId": "d0f84741-daf5-4a46-b308-eebbf007df36"
   },
-  "goal": "按定时计划触发，分派给 alert-archiver 智能体执行其 agent 指令中的告警归档复盘流程（数据采集、复盘指标、规则优化建议、输出报告并创建降噪阈值调整提案工单）。"
+  "goal": "按定时计划触发，分派给 prom-archiver 智能体执行其 agent 指令中的告警归档复盘流程（数据采集、复盘指标、规则优化建议、输出报告并创建降噪阈值调整提案工单）。"
 }
