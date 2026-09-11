@@ -31,11 +31,11 @@
 
 ### 5.2 多层级降噪（L1-L4）
 
-按序执行，任一层级判定"抑制"则停止：
+按序执行，任一层级判定"抑制"则停止。**所有"已有工单"搜索（L1/L2/L3）仅匹配未关闭工单（非 done/archived/cancelled），已完成工单一律不追加、不合并，新告警走新建流程。**
 
-**L1 抖动去重**：Alertmanager 的 `repeat_interval`(1h) 已负责"持续 firing"去重。L1 只处理**抖动（flap）**：同一 `alertname+instance`，告警在 5 分钟内 `firing→resolved→firing` 反复，且该 alertname+instance 已有工单 → 在已有工单追加"抖动去重"评论，不新建工单。
+**L1 抖动去重**：Alertmanager 的 `repeat_interval`(1h) 已负责"持续 firing"去重。L1 只处理**抖动（flap）**：同一 `alertname+instance`，告警在 5 分钟内 `firing→resolved→firing` 反复，且该 alertname+instance 已有**未关闭**工单 → 在已有工单追加"抖动去重"评论，不新建工单。
 
-**L2 聚合**：同一 `instance` 在 10 分钟内触发多个**不同 alertname** 的告警 → 合并为一个工单。工单标题取**最高 severity** 的告警，描述列出全部告警；推送按最高 severity 分级。后续新告警落在同一窗口 → 追加到该工单。
+**L2 聚合**：同一 `instance` 在 10 分钟内触发多个**不同 alertname** 的告警 → 合并为一个工单。工单标题取**最高 severity** 的告警，描述列出全部告警；推送按最高 severity 分级。后续新告警落在同一窗口且该聚合工单**未关闭** → 追加到该工单。
 
 **L3 抑制**：两个触发来源：
 - **父故障抑制**：同一 `instance` 已存在**更高 severity 的未关闭工单**（如主机宕机 P0 在途）→ 该实例其他告警判定为连带告警，追加评论到父工单，不新建、不派发诊断。
