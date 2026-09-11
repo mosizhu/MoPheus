@@ -7,5 +7,5 @@
   "actionConfig": {
     "agentId": "a76257fc-61e4-4417-9c0b-e4dfdc310b58"
   },
-  "goal": "接收通知 payload，分派给 wecom-notifier 智能体格式化并推送到企业微信群"
+  "goal": "接收各智能体转发的通知 payload，分派给 wecom-notifier 智能体按统一 payload 契约格式化并推送到企业微信群。"
 }

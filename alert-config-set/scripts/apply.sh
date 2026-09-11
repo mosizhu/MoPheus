@@ -29,9 +29,11 @@ sed "s|<PLATFORM_HOST>|${PLATFORM_HOST}|g; s|<WEBHOOK_TOKEN>|${PROMETHEUS_JOB_WE
   alertmanager/alertmanager.yml > /opt/alertmanager/config/alertmanager.yml
 echo "  提示: 需 reload Alertmanager 生效"
 
-echo "== 4. 配置环境变量（wecom-notifier agent）=="
+echo "== 4. 配置环境变量 =="
 WECOM_WEBHOOK_URL=$(python3 -c "import json;print(json.load(open('env/env.prod.json'))['WECOM_WEBHOOK_URL'])")
+WECOM_NOTIFIER_JOB_WEBHOOK_URL=$(python3 -c "import json;print(json.load(open('env/env.prod.json'))['WECOM_NOTIFIER_JOB_WEBHOOK_URL'])")
 echo "  提示: 手动执行 mopheus agent env set <wecom-notifier-id> --env '{\"WECOM_WEBHOOK_URL\":\"${WECOM_WEBHOOK_URL}\"}'"
+echo "  提示: 手动执行 mopheus agent env set <prometheus-controller-id> --env '{\"WECOM_NOTIFIER_WEBHOOK_URL\":\"${WECOM_NOTIFIER_JOB_WEBHOOK_URL}\"}'"
 
 echo "== 5. 配置数据库连接 =="
 echo "  提示: 手动用 swissql connections add 注册 DM/OB 连接（凭据在 db-connections/connections.prod.json）"

@@ -46,6 +46,6 @@ alert-config-set/
 
 ## 组件清单
 
-- **智能体**：prometheus-controller、wecom-notifier、alert-archiver、alert-health-check、DM/Linux/OB 诊断
+- **智能体**：prometheus-controller（编排）、wecom-notifier（推送）、alert-archiver（归档）、alert-health-check（健康巡检）、solution-reviewer（方案审核）、DM/Linux/OB/PostgreSQL 诊断（诊断+出方案+执行）
 - **Job**：Prometheus（webhook）、wecom-notifier（webhook）、告警归档复盘（schedule）、基础设施健康巡检（schedule）
 - **技能**：alert-handling-linux/dm/ob/postgres

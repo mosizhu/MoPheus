@@ -9,6 +9,7 @@ groups:
           severity: P2
           category: inference
           component: vllm
+          db_instance: 192.168.1.190
           instance: 'gpu-192.168.1.190'
         annotations:
           summary: "GPU 显存使用率过高"
@@ -23,6 +24,7 @@ groups:
           severity: P1
           category: inference
           component: vllm
+          db_instance: 192.168.1.190
         annotations:
           summary: "GPU 显存使用率危急，即将 OOM"
           description: "实例 {{ $labels.instance }} 的 GPU 显存使用率已达 {{ $value }}%，接近 OOM 阈值。"
@@ -35,6 +37,7 @@ groups:
           severity: P2
           category: inference
           component: vllm
+          db_instance: 192.168.1.190
         annotations:
           summary: "vLLM 请求队列堆积"
           description: "实例 {{ $labels.instance }} 有 {{ $value }} 个请求在等待处理，已持续超过 3 分钟。"
@@ -47,6 +50,7 @@ groups:
           severity: P2
           category: inference
           component: vllm
+          db_instance: 192.168.1.190
         annotations:
           summary: "vLLM 端到端延迟过高"
           description: "实例 {{ $labels.instance }} 的 99% 请求延迟超过 300 秒。"
@@ -59,6 +63,7 @@ groups:
           severity: P1
           category: inference
           component: vllm
+          db_instance: 192.168.1.190
         annotations:
           summary: "vLLM 发生请求 preempt"
           description: "实例 {{ $labels.instance }} 在最近 5 分钟内发生了请求被 preempt（内存不足被强制中断）。"
