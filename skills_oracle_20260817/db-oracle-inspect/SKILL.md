@@ -85,6 +85,23 @@ update_time: "2026-08-17"
 
 ---
 
+## 巡检范围与输出边界（inspect_scope）
+
+`inspect_scope` 决定本次巡检采集与输出的维度范围。**必须严格按范围裁剪输出**，只输出该范围对应的维度，不得输出范围外的完整基础信息或性能基线。
+
+| 范围 | 含义 | 输出维度 |
+|------|------|---------|
+| full | 全面巡检 | 全部 10 大维度（实例基础信息、配置参数、表空间存储、性能基线、等待事件、会话负载、备份状态、DG 同步、对象状态、告警日志）+ 综合评分 |
+| basic | 基础信息+表空间+性能 | 实例基础信息、配置参数、表空间使用率、性能基线、综合评分 |
+| perf | 仅性能指标 | 性能基线、等待事件、会话负载（不输出实例基础信息/配置参数/表空间/备份/对象/告警） |
+| storage | 仅存储与表空间 | 表空间使用率、表空间增长趋势、离线表空间/数据文件状态、ASM 磁盘组（不输出性能基线/等待事件/备份/对象/告警） |
+| backup | 仅备份与 DG | 备份状态、归档日志连续性、闪回恢复区、DG 同步状态（不输出性能基线/表空间/对象/告警） |
+| security | 仅对象状态与安全 | 无效对象、不可用索引、统计信息陈旧对象、告警日志错误扫描（不输出性能基线/表空间/备份） |
+
+> 说明：`basic` 范围包含实例基础信息与性能基线；`perf`/`storage`/`backup`/`security` 为专项范围，仅输出各自维度，不输出完整基础信息与性能基线。综合评分仅在 `full` 范围输出。
+
+---
+
 ## 一、推理框架：巡检执行链
 
 ```
@@ -306,23 +323,25 @@ ORDER BY name;
 
 ```sql
 -- 表空间日增量（基于 DBA_HIST 数据）
-SELECT a.tablespace_name,
+-- 注意：dba_hist_tbspc_space_usage 无 tablespace_name 列，需通过 ts# 关联 dba_tablespaces 取表空间名
+SELECT t.tablespace_name,
        ROUND((a.total_mb - NVL(b.total_mb, 0)), 2) AS growth_mb_30d,
        ROUND((a.total_mb - NVL(b.total_mb, 0)) / 30, 2) AS avg_daily_growth_mb,
        ROUND((a.total_mb - NVL(b.total_mb, 0)) / a.total_mb * 100, 2) AS growth_pct_30d
 FROM (
-    SELECT tablespace_name, ROUND(SUM(tablespace_size * 8192) / 1024 / 1024, 2) AS total_mb
+    SELECT ts#, ROUND(SUM(tablespace_size * 8192) / 1024 / 1024, 2) AS total_mb
     FROM dba_hist_tbspc_space_usage
     WHERE snap_id = (SELECT MAX(snap_id) FROM dba_hist_tbspc_space_usage)
-    GROUP BY tablespace_name
+    GROUP BY ts#
 ) a
 LEFT JOIN (
-    SELECT tablespace_name, ROUND(SUM(tablespace_size * 8192) / 1024 / 1024, 2) AS total_mb
+    SELECT ts#, ROUND(SUM(tablespace_size * 8192) / 1024 / 1024, 2) AS total_mb
     FROM dba_hist_tbspc_space_usage
     WHERE snap_id = (SELECT MIN(snap_id) FROM dba_hist_tbspc_space_usage
                      WHERE snap_id >= (SELECT MAX(snap_id) - 30 FROM dba_hist_snapshot))
-    GROUP BY tablespace_name
-) b ON a.tablespace_name = b.tablespace_name
+    GROUP BY ts#
+) b ON a.ts# = b.ts#
+JOIN dba_tablespaces t ON a.ts# = t.ts#
 ORDER BY growth_mb_30d DESC;
 ```
 
@@ -585,6 +604,15 @@ SELECT input_type AS backup_type,
 FROM v$rman_backup_job_details
 WHERE start_time > SYSDATE - 30
 ORDER BY start_time DESC;
+
+-- 最近全量备份时间（基于 v$backup_set，不受 30 天窗口限制，用于备份时效判定与日期引用）
+-- 注意：备份日期引用应以 v$backup_set 最新全量备份时间为准，避免 30 天窗口过滤导致取到过期备份
+SELECT TO_CHAR(MAX(completion_time), 'YYYY-MM-DD HH24:MI:SS') AS last_full_backup_time,
+       ROUND(SYSDATE - MAX(completion_time), 1) AS days_since_last_full_backup
+FROM v$backup_set
+WHERE backup_type = 'D'
+  AND incremental_level = 0
+  AND status = 'A';
 ```
 
 ### 8.2 归档日志连续性
@@ -776,13 +804,18 @@ ORDER BY occurrence_count DESC;
 
 | 维度 | 权重 | 评分项 | 扣分规则 |
 |------|------|--------|---------|
-| 表空间 | 20 | 使用率 | 每个 CRITICAL 表空间扣 5 分，WARNING 扣 2 分 |
-| 性能 | 25 | 命中率 | 每项不达标扣 5 分 |
-| 会话 | 10 | 连接资源 | 会话/进程使用率 > 80% 扣 5 分 |
-| 备份 | 15 | 备份时效 | 最近全量备份超过 7 天扣 5 分，超过 14 天扣 10 分 |
-| DG | 10 | 同步状态 | 存在 GAP 或延迟 > 30s 扣 5 分（非 DG 跳过） |
-| 对象 | 10 | 无效对象 | 存在 INVALID 对象扣 3 分，UNUSABLE 索引扣 5 分 |
-| 告警 | 10 | 错误日志 | 存在 ORA- 错误扣 5 分，严重错误（ORA-00600/ORA-07445）扣 10 分 |
+| 表空间 | 20 | 使用率 | 每个 CRITICAL 表空间扣 5 分，每个 WARNING 表空间扣 2 分（按表空间数量累加） |
+| 性能 | 25 | 命中率 | 每项不达标指标扣 5 分（按不达标指标数量累加） |
+| 会话 | 10 | 连接资源 | 会话/进程使用率 > 80% 扣 5 分（固定） |
+| 备份 | 15 | 备份时效 | 最近全量备份超过 7 天扣 5 分，超过 14 天扣 10 分（取最高档，不累加） |
+| DG | 10 | 同步状态 | 存在 GAP 或延迟 > 30s 扣 5 分（固定，非 DG 跳过） |
+| 对象 | 10 | 无效对象 | 存在 INVALID 对象扣 3 分，存在 UNUSABLE 索引扣 5 分（固定扣分，按存在与否，不按数量） |
+| 告警 | 10 | 错误日志 | 存在 ORA- 错误扣 5 分，严重错误（ORA-00600/ORA-07445）扣 10 分（取最高档） |
+
+**评分公式：**
+- 各维度得分 = 该维度权重 - 该维度扣分（扣分下限为 0，得分不为负）
+- 综合评分 = 100 - 各维度扣分之和
+- 健康等级：A（优秀）≥ 90 分；B（良好）80 ~ 89 分；C（一般）60 ~ 79 分；D（较差）< 60 分
 
 ---
 
@@ -798,16 +831,16 @@ ORDER BY occurrence_count DESC;
 
 ## 输出格式
 
-结构化输出：
+结构化输出（**按 inspect_scope 裁剪**，仅输出该范围对应维度，见"巡检范围与输出边界"）：
 1. **巡检概览**：实例名、版本、运行时间、巡检时间、巡检范围
-2. **实例基础信息**：版本、补丁、归档模式、字符集、闪回状态、日志模式
-3. **配置参数摘要**：SGA/PGA、连接参数、REDO 配置
-4. **表空间使用率**：排名表 + 告警列表 + 增长趋势 + ASM 磁盘组
-5. **性能基线**：各项命中率指标 + 状态
-6. **等待事件 TOP N**：当前实时等待 + 等待类分布
-7. **会话负载**：活跃会话、阻塞会话、长时间 SQL、连接来源
-8. **备份状态**：最近备份时间、归档连续性、闪回区空间
-9. **DG 同步状态**：传输/应用延迟、GAP 状态（非 DG 跳过）
-10. **无效对象**：INVALID 对象列表、UNUSABLE 索引
-11. **告警日志**：最近 N 天 ORA- 错误统计
-12. **综合健康评分**：各维度得分 + 风险项汇总 + 修复建议
+2. **实例基础信息**：版本、补丁、归档模式、字符集、闪回状态、日志模式（full/basic）
+3. **配置参数摘要**：SGA/PGA、连接参数、REDO 配置（full/basic）
+4. **表空间使用率**：排名表 + 告警列表 + 增长趋势 + ASM 磁盘组（full/basic/storage）
+5. **性能基线**：各项命中率指标 + 状态（full/basic/perf）
+6. **等待事件 TOP N**：当前实时等待 + 等待类分布（full/perf）
+7. **会话负载**：活跃会话、阻塞会话、长时间 SQL、连接来源（full/perf）
+8. **备份状态**：最近备份时间、归档连续性、闪回区空间（full/backup）
+9. **DG 同步状态**：传输/应用延迟、GAP 状态（full/backup，非 DG 跳过）
+10. **无效对象**：INVALID 对象列表、UNUSABLE 索引（full/security）
+11. **告警日志**：最近 N 天 ORA- 错误统计（full/security）
+12. **综合健康评分**：各维度得分 + 风险项汇总 + 修复建议（full）
